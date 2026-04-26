@@ -1,0 +1,68 @@
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  /* ── Rkeen Brand Palette ─────────────────────────────── */
+  --rk-gold:       #a88734;   /* primary gold – headers & sidebar */
+  --rk-gold-dark:  #7c6020;   /* darker gold – hover states       */
+  --rk-blue:       #c8a040;   /* lighter gold – active elements   */
+  --rk-gold-light: #fdf5e4;   /* soft gold bg for highlights      */
+  --rk-bg:         #f2f5f9;   /* page background               */
+  --rk-surface:    #ffffff;   /* card / panel background       */
+  --rk-border:     #dde4ed;   /* subtle borders                */
+  --rk-text:       #1a2b3c;   /* primary text                  */
+  --rk-muted:      #5e7a8e;   /* muted / secondary text        */
+
+  /* Legacy aliases so existing @apply still resolve */
+  --background:   var(--rk-bg);
+  --foreground:   var(--rk-text);
+  --primary:      var(--rk-gold);
+  --primary-dark: var(--rk-gold-dark);
+  --success:      #1f7a3e;
+  --danger:       #c62828;
+  --warning:      #c47c10;
+  --surface:      var(--rk-surface);
+  --border:       var(--rk-border);
+  --text-muted:   var(--rk-muted);
+}
+
+body {
+  background: var(--rk-bg);
+  color: var(--rk-text);
+  font-family: "Cairo", "Noto Sans Arabic", Arial, sans-serif;
+  direction: rtl;
+  text-align: right;
+}
+
+* { box-sizing: border-box; }
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--rk-border); border-radius: 4px; }
+
+/* ── Status badges ───────────────────────────────────────── */
+.badge-draft      { @apply inline-flex items-center bg-gray-100 text-gray-600 text-xs px-2.5 py-0.5 rounded-full font-semibold; }
+.badge-boarding   { @apply inline-flex items-center bg-blue-50 text-blue-700 text-xs px-2.5 py-0.5 rounded-full font-semibold; }
+.badge-in_transit { @apply inline-flex items-center bg-amber-50 text-amber-700 text-xs px-2.5 py-0.5 rounded-full font-semibold; }
+.badge-arrived    { @apply inline-flex items-center bg-emerald-50 text-emerald-700 text-xs px-2.5 py-0.5 rounded-full font-semibold; }
+
+/* ── Shared input style ──────────────────────────────────── */
+.rk-input {
+  @apply w-full bg-white border border-[#dde4ed] rounded-xl px-4 py-3
+         text-[#1a2b3c] placeholder:text-[#9ab0bf]
+         focus:outline-none focus:ring-2 focus:ring-[#a88734]/25 focus:border-[#a88734]
+         transition-colors duration-150;
+}
+
+/* ── Card ────────────────────────────────────────────────── */
+.rk-card {
+  @apply bg-white rounded-2xl border border-[#dde4ed] shadow-sm;
+}
+
+/* ── Rkeen header wave ───────────────────────────────────── */
+.rk-header-wave {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin-bottom: -1px;
+}
