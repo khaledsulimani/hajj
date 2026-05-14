@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken, COOKIE_NAME } from "@/lib/auth";
+import { verifyToken, ADMIN_COOKIE_NAME, GUIDE_COOKIE_NAME } from "@/lib/auth";
 
 // Exact public paths — never require auth
 const PUBLIC_PATHS = new Set([
@@ -51,26 +51,27 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = req.cookies.get(COOKIE_NAME)?.value;
-  const payload = token ? await verifyToken(token) : null;
+  const adminToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const guideToken = req.cookies.get(GUIDE_COOKIE_NAME)?.value;
 
   // ── Admin paths ──────────────────────────────────────────────
   if (isAdminPath(pathname)) {
+    const payload = adminToken ? await verifyToken(adminToken) : null;
     if (!payload) {
       return isApiPath(pathname)
         ? NextResponse.json({ error: "غير مصرح" }, { status: 401 })
         : NextResponse.redirect(new URL("/admin/login", req.url));
     }
     if (payload.role !== "admin") {
-      // Authenticated guide hitting admin area → send to their home
       return isApiPath(pathname)
         ? NextResponse.json({ error: "غير مصرح" }, { status: 403 })
-        : NextResponse.redirect(new URL("/trip", req.url));
+        : NextResponse.redirect(new URL("/admin/login", req.url));
     }
     return NextResponse.next();
   }
 
   // ── Guide paths (everything else non-public) ─────────────────
+  const payload = guideToken ? await verifyToken(guideToken) : null;
   if (!payload || payload.role !== "guide") {
     return isApiPath(pathname)
       ? NextResponse.json({ error: "غير مصرح" }, { status: 401 })

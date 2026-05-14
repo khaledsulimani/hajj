@@ -7,8 +7,8 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getSession("admin");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 

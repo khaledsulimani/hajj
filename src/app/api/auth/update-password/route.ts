@@ -5,8 +5,8 @@ import { getSession } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session || session.role !== "guide") {
+    const session = await getSession("guide");
+    if (!session) {
       return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
     }
 

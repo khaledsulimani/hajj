@@ -7,8 +7,8 @@ type RouteParams = { params: Promise<{ id: string }> };
 
 // PATCH /api/admin/guides/:id — approve, deactivate, or reset password
 export async function PATCH(req: NextRequest, { params }: RouteParams) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getSession("admin");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
@@ -52,8 +52,8 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
 // DELETE /api/admin/guides/:id — hard delete (trips first, then guide)
 export async function DELETE(_req: NextRequest, { params }: RouteParams) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getSession("admin");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 

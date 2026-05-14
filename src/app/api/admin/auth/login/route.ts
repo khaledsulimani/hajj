@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     });
 
     const res = NextResponse.json({ ok: true, username: admin.username });
-    res.headers.set("Set-Cookie", makeAuthCookieHeader(token));
+    res.headers.set("Set-Cookie", makeAuthCookieHeader(token, "admin"));
     return res;
   } catch {
     return NextResponse.json({ error: "خطأ في الخادم" }, { status: 500 });

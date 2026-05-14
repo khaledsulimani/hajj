@@ -8,6 +8,18 @@ import { useDraft } from "@/hooks/useDraft";
 import { useSyncQueue } from "@/hooks/useSyncQueue";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
+type ActiveTrip = {
+  id: string;
+  busNumber: string;
+  routeFrom: string;
+  routeTo: string;
+  guideName: string;
+  driverName: string;
+  status: string;
+  boardingPhotoHash: string | null;
+  boardedAt: string | null;
+};
+
 async function uploadPhoto(
   blob: Blob,
   _refId: string,
@@ -35,6 +47,7 @@ export default function TripPage() {
   );
   const [tripId, setTripId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [resumedTrip, setResumedTrip] = useState<ActiveTrip | null>(null);
 
   const isOnline = useOnlineStatus();
   const { getLocation } = useGPS();
@@ -51,30 +64,47 @@ export default function TripPage() {
     clearDraft,
   } = useDraft(guideId);
 
-  // Load guide ID
+  // ── Initialization: identity + active-trip check ─────────────
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!cancelled && d?.id) {
-          setGuideId(d.id);
-          updateField("guideId", d.id);
+
+    async function init() {
+      try {
+        // 1. Who is the current guide?
+        const meRes = await fetch("/api/auth/me");
+        if (!meRes.ok || cancelled) return;
+        const me = await meRes.json();
+        if (!me?.id || cancelled) return;
+        setGuideId(me.id);
+        updateField("guideId", me.id);
+
+        // 2. Does this guide have an unfinished trip in the DB?
+        const activeRes = await fetch("/api/trips/active");
+        if (!activeRes.ok || cancelled) return;
+        const { trip } = await activeRes.json() as { trip: ActiveTrip | null };
+
+        if (!cancelled && trip) {
+          // Source of truth: resume from the DB record
+          setTripId(trip.id);
+          setResumedTrip(trip);
+          setPhase("arrival");
         }
-      })
-      .catch(() => {});
+      } catch {
+        // Silently ignore — fallback to boarding form
+      } finally {
+        if (!cancelled) setMounted(true);
+      }
+    }
+
+    init();
     return () => { cancelled = true; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Mark mounted after first render so hydration always matches
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Show restored draft notification
   useEffect(() => {
     if (restored && (draft.busNumber || draft.routeFrom)) {
       if (draft.boardingHash && !draft.arrivalHash && draft.offlineId) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setPhase("arrival");
       }
     }
@@ -218,7 +248,7 @@ export default function TripPage() {
           <h2 className="text-xl font-bold text-[#7a5820]">اكتملت الرحلة بنجاح</h2>
           <p className="text-[#5e7a8e] text-sm mt-1">تم تسجيل الرحلة في النظام</p>
         </div>
-        <Button onClick={() => { setPhase("boarding"); setTripId(null); }} size="lg">
+        <Button onClick={() => { setPhase("boarding"); setTripId(null); setResumedTrip(null); }} size="lg">
           رحلة جديدة
         </Button>
       </div>
@@ -237,12 +267,25 @@ export default function TripPage() {
           لا يوجد اتصال — سيتم الإرسال تلقائياً عند استعادة الاتصال
         </div>
       )}
-      {restored && (
+      {restored && !resumedTrip && (
         <div className="bg-[#fdf8ee] border border-[#d4aa50] text-[#7a5820] rounded-xl px-4 py-2.5 text-sm flex items-center gap-2" role="status">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 flex-shrink-0">
             <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.48-4.29"/>
           </svg>
           تم استعادة مسودة الرحلة السابقة
+        </div>
+      )}
+      {resumedTrip && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-2.5 text-sm flex items-start gap-2" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 flex-shrink-0 mt-0.5">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.48-4.29"/>
+          </svg>
+          <div>
+            <div className="font-semibold">استئناف رحلة جارية</div>
+            <div className="text-xs mt-0.5 text-emerald-700">
+              باص {resumedTrip.busNumber} · من {resumedTrip.routeFrom} إلى {resumedTrip.routeTo}
+            </div>
+          </div>
         </div>
       )}
 

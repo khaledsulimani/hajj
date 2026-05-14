@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface TripRow {
   id: string;
@@ -30,6 +31,7 @@ function fmt(iso: string) {
 }
 
 export default function TripsPage() {
+  const router = useRouter();
   const [trips, setTrips] = useState<TripRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -53,7 +55,13 @@ export default function TripsPage() {
     if (filterDate) params.set("date", filterDate);
     if (guideFilter) params.set("guide_id", guideFilter);
     fetch(`/api/admin/trips?${params}`)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (res.status === 401 || res.status === 403) {
+          router.replace("/admin/login");
+          return null;
+        }
+        return res.ok ? res.json() : null;
+      })
       .then((data) => {
         if (!cancelled) {
           setTrips(data?.trips ?? []);
@@ -68,7 +76,7 @@ export default function TripsPage() {
   const totalPages = Math.ceil(total / 25);
 
   return (
-    <div className="min-h-screen bg-[#f2f5f9]">
+    <div className="min-h-screen bg-[#f2f5f9] overflow-x-hidden">
       {/* Page Header */}
       <div className="bg-[#a88734] px-6 py-5">
         <div className="flex items-center gap-3">
@@ -84,14 +92,14 @@ export default function TripsPage() {
 
       <div className="p-4 md:p-6 space-y-4">
         {/* Filters */}
-        <div className="rk-card p-4">
+        <div className="rk-card p-4 max-w-full">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-[#5e7a8e] mb-1">الحالة</label>
               <select
                 value={statusFilter}
                 onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-                className="rk-input"
+                className="rk-input max-w-full"
               >
                 <option value="">الكل</option>
                 <option value="draft">مسودة</option>
@@ -100,12 +108,12 @@ export default function TripsPage() {
                 <option value="arrived">وصل</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-[#5e7a8e] mb-1">المرشد</label>
               <select
                 value={guideFilter}
                 onChange={(e) => { setGuideFilter(e.target.value); setPage(1); }}
-                className="rk-input"
+                className="rk-input max-w-full"
               >
                 <option value="">جميع المرشدين</option>
                 {guides.map((g) => (
@@ -113,13 +121,13 @@ export default function TripsPage() {
                 ))}
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-[#5e7a8e] mb-1">التاريخ</label>
               <input
                 type="date"
                 value={filterDate}
                 onChange={(e) => { setFilterDate(e.target.value); setPage(1); }}
-                className="rk-input"
+                className="rk-input max-w-full"
               />
             </div>
           </div>

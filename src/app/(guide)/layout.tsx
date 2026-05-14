@@ -7,7 +7,7 @@ export default async function GuideLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const session = await getSession("guide");
   if (!session || session.role !== "guide") {
     redirect("/login");
   }

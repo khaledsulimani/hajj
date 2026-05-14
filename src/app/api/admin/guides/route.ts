@@ -5,8 +5,8 @@ import { getSession } from "@/lib/auth";
 
 // GET /api/admin/guides — list all guides with trip count
 export async function GET() {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getSession("admin");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
@@ -40,8 +40,8 @@ export async function GET() {
 
 // POST /api/admin/guides — create a new guide
 export async function POST(req: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getSession("admin");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 

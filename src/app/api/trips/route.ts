@@ -4,8 +4,8 @@ import { getSession } from "@/lib/auth";
 
 // POST /api/trips — create a new trip (idempotent via offline_ref_id)
 export async function POST(req: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "guide") {
+  const session = await getSession("guide");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
@@ -65,8 +65,8 @@ export async function POST(req: NextRequest) {
 
 // GET /api/trips — guide's own trip history
 export async function GET(req: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "guide") {
+  const session = await getSession("guide");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 

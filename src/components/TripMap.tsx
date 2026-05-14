@@ -82,7 +82,6 @@ export default function TripMap({ startLat, startLng, arrivalLat, arrivalLng }: 
 
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-before-interactive-script-component */}
       <link
         rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"

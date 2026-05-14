@@ -4,8 +4,8 @@ import { getSession } from "@/lib/auth";
 
 // GET /api/admin/trips — all trips with filters
 export async function GET(req: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getSession("admin");
+  if (!session) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 

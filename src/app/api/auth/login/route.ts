@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     });
 
     const res = NextResponse.json({ ok: true, name: guide.fullName });
-    res.headers.set("Set-Cookie", makeAuthCookieHeader(token));
+    res.headers.set("Set-Cookie", makeAuthCookieHeader(token, "guide"));
     return res;
   } catch {
     return NextResponse.json({ error: "خطأ في الخادم" }, { status: 500 });

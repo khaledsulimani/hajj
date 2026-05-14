@@ -42,6 +42,7 @@ export default function GuidesPage() {
     }
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadGuides(); }, []);
 
   async function handleAdd(e: React.FormEvent) {
@@ -71,6 +72,31 @@ export default function GuidesPage() {
       loadGuides();
     } finally {
       setDeleteId(null);
+    }
+  }
+
+  async function handleToggleActive(guide: Guide) {
+    // Optimistic update
+    setGuides((prev) =>
+      prev.map((g) => (g.id === guide.id ? { ...g, isActive: !g.isActive } : g))
+    );
+    try {
+      const res = await fetch(`/api/admin/guides/${guide.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_active: !guide.isActive }),
+      });
+      if (!res.ok) {
+        // Revert on failure
+        setGuides((prev) =>
+          prev.map((g) => (g.id === guide.id ? { ...g, isActive: guide.isActive } : g))
+        );
+      }
+    } catch {
+      // Revert on network error
+      setGuides((prev) =>
+        prev.map((g) => (g.id === guide.id ? { ...g, isActive: guide.isActive } : g))
+      );
     }
   }
 
@@ -294,13 +320,17 @@ export default function GuidesPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                      guide.isActive
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-500"
-                    }`}>
+                    <button
+                      onClick={() => handleToggleActive(guide)}
+                      title={guide.isActive ? "انقر لتعطيل الحساب" : "انقر لتفعيل الحساب"}
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        guide.isActive
+                          ? "bg-green-100 text-green-700 hover:bg-green-200"
+                          : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                      }`}
+                    >
                       {guide.isActive ? "نشط" : "غير نشط"}
-                    </span>
+                    </button>
                     <button
                       onClick={() => { setPwdGuide({ id: guide.id, fullName: guide.fullName }); setNewPassword(""); setPwdErr(""); }}
                       className="text-[#7a5820] hover:text-[#a88734] transition-colors"

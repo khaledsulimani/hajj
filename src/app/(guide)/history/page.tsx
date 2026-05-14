@@ -43,6 +43,7 @@ export default function HistoryPage() {
   useEffect(() => {
     if (!isOnline) return;
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     fetch(`/api/trips?page=${page}&limit=${LIMIT}`)
       .then((r) => r.json())
